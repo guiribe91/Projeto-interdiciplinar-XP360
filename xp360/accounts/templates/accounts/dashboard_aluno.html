@@ -1,0 +1,100 @@
+{% extends "accounts/base_dashboard.html" %}
+{% load static %}
+{% block content %}
+
+{% with titulo="Dashboard do Aluno" %}{% endwith %}
+
+<!-- Resumo XP -->
+<div class="row g-4 mb-5">
+
+    <!-- XP -->
+    <div class="col-md-4">
+        <div class="stats-card xp-card">
+            <div class="stats-icon">⭐</div>
+            <div class="stats-content">
+                <h6 class="stats-label">XP Total</h6>
+                <p class="stats-value">{{ xp_total }} XP</p>
+                <small class="stats-subtitle">
+                    Nível {{ nivel }} • {{ xp_proximo }} XP para o próximo
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progresso do Dia -->
+    <div class="col-md-4">
+        <div class="stats-card missions-card">
+            <div class="stats-icon">🎯</div>
+            <div class="stats-content">
+                <h6 class="stats-label">Progresso Hoje</h6>
+                <p class="stats-value">{{ concluidas_hoje }}/{{ total_hoje }}</p>
+                <small class="stats-subtitle">{{ progresso_dia }}% concluído</small>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Título -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="section-title mb-0">
+        <span class="title-icon">📋</span>
+        Missões de Hoje
+    </h4>
+
+    <!-- Número de pendentes -->
+    <span class="badge badge-info">
+        {{ pendentes }} pendentes
+    </span>
+</div>
+
+<!-- Lista de Missões -->
+<div class="missions-container">
+
+    {% for m in missoes %}
+        <div class="mission-card {% if m.concluida %}completed{% endif %}">
+
+            <!-- Status visual -->
+            <div class="mission-status">
+                {% if m.concluida %}
+                    <div class="status-check">✓</div>
+                {% else %}
+                    <div class="status-pending"></div>
+                {% endif %}
+            </div>
+
+            <!-- Conteúdo da missão -->
+            <div class="mission-content">
+                <h5 class="mission-title">{{ m.missao.titulo }}</h5>
+
+                <div class="mission-meta">
+                    <span class="meta-item xp-badge">+{{ m.missao.xp }} XP</span>
+                    <span class="meta-item">
+                        Criada em {{ m.missao.data_criacao|date:"d/m" }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Botão -->
+            <div class="mission-action">
+                {% if m.concluida %}
+                    <button class="btn btn-action btn-completed" disabled>
+                        Concluída ✓
+                    </button>
+                {% else %}
+                    <a href="{% url 'concluir_missao' m.id %}" class="btn btn-action btn-primary">
+                        Concluir
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+    {% empty %}
+        <div class="text-center text-muted py-5">
+            <p>Nenhuma missão disponível hoje.</p>
+        </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}
